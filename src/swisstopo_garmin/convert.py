@@ -18,6 +18,7 @@ from pyproj import Transformer
 
 from swisstopo_garmin import cliffs, contours, slopes
 from swisstopo_garmin import tags as T
+from swisstopo_garmin.nodeset import NodeSet
 from swisstopo_garmin.osmwriter import (
     POI_BASE,
     decode_nodes,
@@ -34,7 +35,6 @@ TagFn = Callable[[Mapping[str, object]], T.Tags | None]
 BBox = tuple[float, float, float, float]  # LV95: min_e, min_n, max_e, max_n
 
 _CHUNK = 50_000
-_COMPACT_REFS = 20_000_000  # node refs buffered before de-duplicating
 _TO_WGS84 = Transformer.from_crs(2056, 4326, always_xy=True)
 
 
@@ -194,9 +194,7 @@ class _Sink:
         self.ways = (workdir / "ways.part").open("w", encoding="utf-8")
         self.rels = (workdir / "rels.part").open("w", encoding="utf-8")
         self.pois = (workdir / "pois.part").open("w", encoding="utf-8")
-        self._pending: list[IntArray] = []
-        self._pending_refs = 0
-        self._merged: IntArray = np.empty(0, np.int64)
+        self.nodes = NodeSet(workdir)
         self.way_id = 0
         self.rel_id = 0
         self.poi_id = POI_BASE
@@ -207,20 +205,10 @@ class _Sink:
             f.close()
 
     def add_nodes(self, ids: IntArray) -> None:
-        """Remember node ids; compact periodically so memory stays bounded."""
-        self._pending.append(ids)
-        self._pending_refs += len(ids)
-        if self._pending_refs >= _COMPACT_REFS:
-            self._compact()
-
-    def _compact(self) -> None:
-        self._merged = np.unique(np.concatenate([self._merged, *self._pending]))
-        self._pending = []
-        self._pending_refs = 0
+        self.nodes.add(ids)
 
     def unique_nodes(self) -> IntArray:
-        self._compact()
-        return self._merged
+        return self.nodes.unique_sorted()
 
     def new_way(self) -> int:
         self.way_id += 1

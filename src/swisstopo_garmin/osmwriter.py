@@ -15,7 +15,7 @@ import numpy as np
 import numpy.typing as npt
 
 SCALE = 1_000_000  # 1e-6 degree ~ 11 cm
-_LAT_BITS = 26
+LAT_BITS = 26
 _LON_OFFSET = 5  # degrees; Switzerland spans 5.9..10.5 E
 _LAT_OFFSET = 45
 POI_BASE = 1 << 56  # ids for tagged nodes never collide with coordinate ids
@@ -27,12 +27,12 @@ FloatArray = npt.NDArray[np.float64]
 def encode_nodes(lon: FloatArray, lat: FloatArray) -> IntArray:
     lon_i = np.rint((lon - _LON_OFFSET) * SCALE).astype(np.int64)
     lat_i = np.rint((lat - _LAT_OFFSET) * SCALE).astype(np.int64)
-    return (lon_i << _LAT_BITS) | lat_i
+    return (lon_i << LAT_BITS) | lat_i
 
 
 def decode_nodes(ids: IntArray) -> tuple[FloatArray, FloatArray]:
-    lat_i = ids & ((1 << _LAT_BITS) - 1)
-    lon_i = ids >> _LAT_BITS
+    lat_i = ids & ((1 << LAT_BITS) - 1)
+    lon_i = ids >> LAT_BITS
     return lon_i / SCALE + _LON_OFFSET, lat_i / SCALE + _LAT_OFFSET
 
 
