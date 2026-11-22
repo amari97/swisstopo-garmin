@@ -72,3 +72,22 @@ def test_huts_are_classified_by_name_and_use() -> None:
         "name": "Cabane de Moiry CAS",
     }
     assert T.building_poi_tags({"nutzung": None, "name": "Alphütte Obersäss"}) is None
+
+
+def test_settlements_by_population_class() -> None:
+    def st(kind: str, cls: str, name: str = "X") -> dict[str, str] | None:
+        return T.settlement_tags({"objektart": kind, "einwohnerkategorie": cls, "name": name})
+
+    assert st("Ort", "> 100'000", "Luzern | Lucerna | Lucerne") == {
+        "place": "city",
+        "name": "Luzern",
+    }
+    assert st("Ort", "10'000 bis 49'999") == {
+        "place": "town",
+        "name": "X",
+        "swisstopo:size": "large",
+    }
+    assert st("Ort", "2'000 bis 9'999") == {"place": "town", "name": "X"}
+    assert st("Ort", "100 bis 999")["place"] == "village"  # type: ignore[index]
+    assert st("Ort", "< 20", "Kleine Scheidegg")["place"] == "locality"  # type: ignore[index]
+    assert st("Quartier", "2'000 bis 9'999") is None

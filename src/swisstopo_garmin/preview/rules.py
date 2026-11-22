@@ -29,6 +29,11 @@ LINE_RULES: tuple[Rule, ...] = (
     Rule("contour_minor", 23, lambda t: _t(t, "contour_ext", "elevation_minor")),
     Rule("stream", 22, lambda t: "waterway" in t),
     Rule("ferry", 20, lambda t: _t(t, "route", "ferry")),
+    Rule(
+        "rail_tunnel",
+        22,
+        lambda t: _t(t, "railway", "rail", "narrow_gauge", "funicular") and "tunnel" in t,
+    ),
     Rule("rail", 19, lambda t: _t(t, "railway", "rail", "narrow_gauge", "funicular")),
     Rule("rail", 22, lambda t: _t(t, "railway", "tram", "subway")),
     Rule("motorway", 18, lambda t: _t(t, "highway", "motorway")),
@@ -71,8 +76,9 @@ POLY_ORDER = [
     "slope_30", "slope_35", "slope_40", "slope_45", "slope_50", "building",
 ]  # fmt: skip
 LINE_ORDER = [
-    "contour_minor", "contour_medium", "contour_major", "stream", "ferry", "rail", "service",
-    "minor_road", "tertiary", "secondary", "primary", "ramp", "trunk", "motorway", "track", "path",
+    "contour_minor", "contour_medium", "contour_major", "stream", "ferry", "rail_tunnel", "rail",
+    "service", "minor_road", "tertiary", "secondary", "primary", "ramp", "trunk", "motorway",
+    "track", "path",
     "aerialway", "snowshoe", "ski_easy", "ski_moderate", "ski_hard",
     "trail_hiking", "trail_mountain", "trail_alpine",
 ]  # fmt: skip

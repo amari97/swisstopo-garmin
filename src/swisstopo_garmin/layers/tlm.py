@@ -91,6 +91,13 @@ TLM_LAYERS: tuple[LayerSpec, ...] = (
         where=_HUT_FILTER,
     ),
     LayerSpec("tlm_namen_name_pkt", "point", ("objektart", "hoehe", "name"), T.name_point_tags),
+    LayerSpec(
+        "tlm_namen_siedlungsname_zentrum",
+        "point",
+        ("objektart", "einwohnerkategorie", "name"),
+        T.settlement_tags,
+        where="objektart = 'Ort'",
+    ),
     LayerSpec("tlm_eo_einzelobjekt", "point", ("objektart", "name"), T.poi_tags),
     LayerSpec("tlm_oev_haltestelle", "point", ("objektart", "name"), T.stop_tags),
 )

@@ -16,6 +16,10 @@ from pathlib import Path
 SLOPE_COVERAGE = 30  # percent painted for the mild bands = 70% transparent
 _BAYER4 = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 BACKGROUND = "#faf8e6"  # swisstopo's warm cream
+# Labels (contour heights, road and river names): black for contrast. Garmin TYP has no bold;
+# the only weights are Small/Normal/LargeFont, so "thicker" means NormalFont.
+LABEL_COLOR = "#000000"
+LABEL_FONT = "NormalFont"
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +75,7 @@ LINES: tuple[LineStyle, ...] = (
     LineStyle("ramp", 0x09, "#ffb000", 2, "#6b4a00"),
     LineStyle("track", 0x0A, "#4d4d4d", 2),
     LineStyle("rail", 0x14, "#222222", 2),
+    LineStyle("rail_tunnel", 0x10C06, "#808080", 1, dash=(4, 3)),  # not routed: own type
     LineStyle("ferry", 0x1A, "#3b7bc4", 2, dash=(8, 8)),
     LineStyle("path", 0x16, "#6b5a48", 1),
     LineStyle("stream", 0x18, "#4f9ad6", 1),
@@ -112,6 +117,10 @@ def _polygon_body(p: PolygonStyle) -> str:
     return body + "".join(f'"{row}"\n' for row in rows)
 
 
+def _label() -> str:
+    return f"FontStyle={LABEL_FONT}\nCustomColor=Day\nDaycustomColor:{LABEL_COLOR}\n"
+
+
 def _line_block(s: LineStyle) -> str:
     out = [f"[_line]\nType=0x{s.type:x}\nUseOrientation=N\n"]
     if s.dash:
@@ -128,6 +137,7 @@ def _line_block(s: LineStyle) -> str:
             out.append(f'Xpm="0 0 2 0"\n"1 c {s.color}"\n"2 c {s.border}"\n')
         else:
             out.append(_xpm_solid(s.color))
+    out.append(_label())
     out.append("[end]\n")
     return "".join(out)
 
@@ -136,7 +146,7 @@ def typ_text(*, family_id: int = 9001, product_id: int = 1) -> str:
     """Text-format TYP source (compiled by mkgmap)."""
     parts = [f"[_id]\nProductCode={product_id}\nFID={family_id}\nCodePage=1252\n[end]\n"]
     for p in POLYGONS:
-        parts.append(f"[_polygon]\nType=0x{p.type:x}\n{_polygon_body(p)}[end]\n")
+        parts.append(f"[_polygon]\nType=0x{p.type:x}\n{_polygon_body(p)}{_label()}[end]\n")
     parts.extend(_line_block(s) for s in LINES)
     return "\n".join(parts)
 

@@ -10,6 +10,7 @@ import shapely
 from swisstopo_garmin.convert import ConvertOptions, build_sources, convert_with
 from swisstopo_garmin.features import Batch
 from swisstopo_garmin.geometry import BBox
+from swisstopo_garmin.layers.tlm import TLM_LAYERS
 
 # LV95 coordinates near Davos (metres)
 E0, N0 = 2_783_000.0, 1_187_000.0
@@ -88,8 +89,9 @@ def test_sources_are_ordered_tlm_then_winter_then_dem(tmp_path: Path) -> None:
         slope_classes=True,
     )
     names = [s.name for s in build_sources(opts)]
-    assert names[0] == "tlm_strassen_strasse" and names[9] == "tlm_oev_haltestelle"
-    assert names[10:] == ["ski_routes_2056", "snowshoe_routes_2056", "contours", "slope_zones"]
+    n = len(TLM_LAYERS)
+    assert names[0] == "tlm_strassen_strasse" and names[n - 1] == "tlm_oev_haltestelle"
+    assert names[n:] == ["ski_routes_2056", "snowshoe_routes_2056", "contours", "slope_zones"]
 
 
 def test_dem_layers_need_the_dem(tmp_path: Path) -> None:

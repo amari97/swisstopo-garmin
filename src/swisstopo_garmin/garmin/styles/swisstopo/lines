@@ -36,7 +36,8 @@ highway=track          [0x0a road_class=0 road_speed=1 resolution 21]
 highway=path | highway=steps [0x16 road_class=0 road_speed=0 resolution 22]
 route=ferry            [0x1a road_class=0 road_speed=0 resolution 20]
 
-# --- rail and lifts
+# --- rail and lifts (tunnels first: rules match top-down)
+(railway=rail | railway=narrow_gauge | railway=funicular) & tunnel=yes [0x10c06 resolution 22]
 railway=rail | railway=narrow_gauge | railway=funicular [0x14 resolution 19]
 railway=tram | railway=subway [0x14 resolution 22]
 aerialway=goods        [0x10c01 resolution 23]

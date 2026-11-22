@@ -44,3 +44,34 @@ def poi_tags(attrs: Mapping[str, object]) -> Tags | None:
     if name := clean(attrs.get("name")):
         out["name"] = name
     return out
+
+
+# Settlement population class -> OSM place. "town" splits at 10'000 so large towns can show
+# one zoom level earlier; tiny named places ("< 20": alps, hamlets, Kleine Scheidegg) are
+# useful landmarks for hikers, so they stay, as localities shown only when zoomed in.
+_PLACE = {
+    "> 100'000": ("city", None),
+    "50'000 bis 100'000": ("city", None),
+    "10'000 bis 49'999": ("town", "large"),
+    "2'000 bis 9'999": ("town", None),
+    "1'000 bis 1'999": ("village", None),
+    "100 bis 999": ("village", None),
+    "50 bis 99": ("hamlet", None),
+    "20 bis 49": ("hamlet", None),
+    "< 20": ("locality", None),
+}
+
+
+def settlement_tags(attrs: Mapping[str, object]) -> Tags | None:
+    """Settlement names ("Ort"). Districts inside towns are skipped: clutter on a watch."""
+    if str(attrs.get("objektart")) != "Ort":
+        return None
+    name = clean(attrs.get("name"))
+    place = _PLACE.get(str(attrs.get("einwohnerkategorie")))
+    if not name or place is None:
+        return None
+    # multilingual names are "Biel/Bienne | Bienna": keep the first form, which fits a watch
+    tags: Tags = {"place": place[0], "name": name.split(" | ")[0]}
+    if place[1]:
+        tags["swisstopo:size"] = place[1]
+    return tags

@@ -6,7 +6,8 @@ styled for the small screen of a Garmin watch (target: fenix 7/8).
 What goes into the map:
 
 - **swissTLM3D**: roads and trails (coloured by hiking difficulty), water, land cover, rail,
-  lifts, buildings (>= 50 m2), summits, passes, huts and remote inns, stations.
+  lifts, buildings (>= 50 m2), settlement names (sized by population), summits, passes, huts
+  and remote inns, stations.
 - **swissALTIRegio** (10 m DEM): contour lines (20 m minor / 100 m medium / 500 m major, in
   metres), avalanche-style **slope bands**, and optional **hill shading**.
 - **Winter**: ski-tour routes coloured by SAC grade, and snowshoe routes.
@@ -52,7 +53,9 @@ TYP file and drives `preview`. The mkgmap rules in `garmin/styles/swisstopo/` ma
   Garmin has no real transparency, so bands are dot patterns: 70% transparent for the mild
   ones, denser for the steep ones.
 - Ski routes: solid blue / purple / magenta by SAC grade band, with a white edge.
-- Lifts, ferries and snowshoe routes are dashed; huts get a hut icon, inns a restaurant icon.
+- Labels are black, in NormalFont (Garmin TYP has no bold). Town names use Garmin's city
+  types, so larger places get larger labels and appear when zoomed further out.
+- Lifts, ferries, snowshoe routes and rail tunnels (thin grey) are dashed; huts get a hut icon, inns a restaurant icon.
 
 ```bash
 uv sync --extra preview

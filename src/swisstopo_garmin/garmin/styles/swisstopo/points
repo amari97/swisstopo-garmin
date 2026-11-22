@@ -1,3 +1,11 @@
+# Settlement names: Garmin's city types (0x01..0x11) size the label by importance.
+place=city                              [0x0400 resolution 18]
+place=town & swisstopo:size=large       [0x0600 resolution 18]
+place=town                              [0x0800 resolution 20]
+place=village                           [0x0b00 resolution 21]
+place=hamlet                            [0x0d00 resolution 22]
+place=locality                          [0x1100 resolution 23]
+
 # Points of interest. Summit heights are shown in metres.
 natural=peak {name '${name} ${ele}' | '${name}'} [0x6616 resolution 22]
 mountain_pass=yes                               [0x6614 resolution 22]

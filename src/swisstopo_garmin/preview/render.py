@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import patheffects
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from PIL import Image
 
@@ -26,11 +28,38 @@ from swisstopo_garmin.preview.rules import (
 )
 
 PX = 260  # fenix 7 display
+# Labels follow the TYP: black. Bold and a thin light halo approximate the watch's text,
+# which stays readable over slope bands and hatching.
+_HALO = [patheffects.withStroke(linewidth=1.6, foreground="#ffffff")]
+_LABEL: dict[str, Any] = {
+    "color": "black",
+    "fontweight": "bold",
+    "path_effects": _HALO,
+    "zorder": 6,
+}
+# place -> (minimum resolution, font size): bigger places show earlier and larger
+_PLACES = {
+    "city": (18, 9.0),
+    "town": (20, 8.0),
+    "village": (21, 7.0),
+    "hamlet": (22, 6.5),
+    "locality": (23, 6.0),
+}
 
 
 def render_panel(
-    osm: Osm, center: Point, half_m: float, res: int, dem: Path | None = None
+    osm: Osm,
+    center: Point,
+    half_m: float,
+    res: int,
+    dem: Path | None = None,
+    px: int = PX,
 ) -> Image.Image:
+    """Render a ``px`` x ``px`` square spanning ``2 * half_m`` metres at Garmin resolution ``res``.
+
+    Line widths and symbols are in screen pixels, so a large ``px`` with ``half_m`` scaled to
+    match shows a big area exactly as the watch would draw it, tile by tile.
+    """
     lon0, lat0 = center
     kx = 111_320 * math.cos(math.radians(lat0))
     ky = 110_574
@@ -44,7 +73,7 @@ def render_panel(
 
     plt.rcParams["lines.scale_dashes"] = False
     plt.rcParams["hatch.linewidth"] = 0.8
-    fig = plt.figure(figsize=(PX / 100, PX / 100), dpi=100)
+    fig = plt.figure(figsize=(px / 100, px / 100), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1))
     ax.set_facecolor(BACKGROUND)
     ax.set_xlim(-half_m, half_m)
@@ -115,22 +144,24 @@ def render_panel(
         x, y = (lon - lon0) * kx, (lat - lat0) * ky
         if abs(x) > half_m or abs(y) > half_m:
             continue
-        if tags.get("natural") == "peak" and res >= 22:
+        place = _PLACES.get(tags.get("place", ""))
+        if place is not None:
+            if res >= place[0]:
+                ax.annotate(
+                    tags.get("name", ""), (x, y), ha="center", va="center",
+                    fontsize=place[1], **_LABEL,
+                )  # fmt: skip
+        elif tags.get("natural") == "peak" and res >= 22:
             ax.plot(x, y, "^", color="#7a3b10", ms=4, zorder=5)
             label = f"{tags.get('name', '')} {tags.get('ele', '')}".strip()
             ax.annotate(
-                label,
-                (x, y),
-                xytext=(3, 2),
-                textcoords="offset pixels",
-                fontsize=5.5,
-                color="#5a2d0c",
+                label, (x, y), xytext=(3, 2), textcoords="offset pixels", fontsize=6.5, **_LABEL
             )
         elif res >= 22 and tags.get("tourism") in {"wilderness_hut", "alpine_hut"}:
             ax.plot(x, y, "s", color="#a0522d", ms=4.5, zorder=5)
             ax.annotate(
                 tags.get("name", ""), (x, y), xytext=(4, -6), textcoords="offset pixels",
-                fontsize=5.5, color="#6b3410", zorder=6,
+                fontsize=6.5, **_LABEL,
             )  # fmt: skip
         elif res >= 23 and tags.get("amenity") == "restaurant":
             ax.plot(x, y, "o", color="#a0522d", ms=3.5, zorder=5)
