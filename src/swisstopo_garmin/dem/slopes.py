@@ -16,11 +16,10 @@ from pathlib import Path
 import contourpy
 import numpy as np
 import numpy.typing as npt
-import rasterio
 import shapely
-from rasterio.windows import Window
 
-from swisstopo_garmin.contours import BBox, map_blocks, split_rings
+from swisstopo_garmin.dem.blocks import Block, map_blocks, split_rings
+from swisstopo_garmin.geometry import BBox
 
 BANDS: tuple[tuple[int, float, float], ...] = (
     (30, 30.0, 35.0),
@@ -30,7 +29,6 @@ BANDS: tuple[tuple[int, float, float], ...] = (
     (50, 50.0, 91.0),
 )
 MIN_AREA_M2 = 2_000.0
-NODATA_BELOW = -1000.0
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -56,25 +54,18 @@ def band_of(slope_deg: float) -> int:
     return 0
 
 
-def _block(dem: Path, window: Window) -> list[tuple[int, shapely.Geometry]]:
-    with rasterio.open(dem) as ds:
-        z = ds.read(1, window=window).astype("float64")
-        transform = ds.window_transform(window)
-        step = float(ds.res[0])
-        nodata = ds.nodata
-    bad = z < NODATA_BELOW
-    if nodata is not None:
-        bad |= z == nodata
+def block_bands(block: Block) -> list[tuple[int, shapely.Geometry]]:
+    """``(band, polygon)`` pairs for one DEM block, in LV95."""
+    z = block.z
+    bad = np.isnan(z)
     if z.shape[0] < 3 or z.shape[1] < 3 or bad.all():
         return []
-    slope = horn_slope(np.where(bad, np.nanmean(np.where(bad, np.nan, z)), z), step)
+    slope = horn_slope(np.where(bad, np.nanmean(z), z), block.step)
     slope[bad] = np.nan
     if not (slope >= BANDS[0][1]).any():
         return []
-    xs = transform.c + (np.arange(z.shape[1]) + 0.5) * transform.a
-    ys = transform.f + (np.arange(z.shape[0]) + 0.5) * transform.e
     gen = contourpy.contour_generator(
-        xs, ys, np.ma.masked_invalid(slope), fill_type=contourpy.FillType.OuterCode
+        block.xs, block.ys, np.ma.masked_invalid(slope), fill_type=contourpy.FillType.OuterCode
     )
     out: list[tuple[int, shapely.Geometry]] = []
     for label, lo, hi in BANDS:
@@ -93,4 +84,4 @@ def slope_bands(
     dem: Path, bbox: BBox | None = None, *, workers: int = 4
 ) -> Iterator[list[tuple[int, shapely.Geometry]]]:
     """Yield, per DEM block, ``(band, polygon)`` pairs in LV95."""
-    yield from map_blocks(dem, bbox, _block, workers=workers)
+    yield from map_blocks(dem, bbox, block_bands, workers=workers)

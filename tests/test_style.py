@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from swisstopo_garmin import style
-from swisstopo_garmin.build import MKGMAP_JAR, STYLE_DIR
-from swisstopo_garmin.contours import tags_for
+from swisstopo_garmin.garmin import style
+from swisstopo_garmin.garmin.mkgmap import MKGMAP_JAR, STYLE_DIR
+from swisstopo_garmin.tags import contour_tags as tags_for
 
 _RULES = STYLE_DIR / "swisstopo"
 _TYPE = re.compile(r"\[(0x[0-9a-f]+)")

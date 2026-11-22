@@ -1,7 +1,7 @@
 import numpy as np
 
-from swisstopo_garmin.convert import renumber_way_line
-from swisstopo_garmin.osmwriter import decode_nodes, encode_nodes
+from swisstopo_garmin.osm.assemble import renumber_way_line
+from swisstopo_garmin.osm.writer import decode_nodes, encode_nodes
 
 
 def test_node_id_roundtrip_and_sharing() -> None:

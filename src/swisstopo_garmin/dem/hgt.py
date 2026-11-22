@@ -15,18 +15,16 @@ from pathlib import Path
 import numpy as np
 import numpy.typing as npt
 import rasterio
-from pyproj import Transformer
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
+
+from swisstopo_garmin.dem.blocks import SWISS_LV95
+from swisstopo_garmin.geometry import LV95_TO_WGS84, BBox
 
 log = logging.getLogger(__name__)
 
 SIZE = 3601
 VOID = -32768
-_TO_WGS84 = Transformer.from_crs(2056, 4326, always_xy=True)
-
-BBox = tuple[float, float, float, float]  # LV95: min_e, min_n, max_e, max_n
-SWISS_LV95 = (2_480_000.0, 1_070_000.0, 2_840_000.0, 1_300_000.0)
 
 
 def tile_name(lat: int, lon: int) -> str:
@@ -35,7 +33,7 @@ def tile_name(lat: int, lon: int) -> str:
 
 def tiles_for(bbox: BBox) -> Iterator[tuple[int, int]]:
     """(lat, lon) south-west corners of the 1-degree tiles touching an LV95 bbox."""
-    xs, ys = _TO_WGS84.transform(
+    xs, ys = LV95_TO_WGS84.transform(
         [bbox[0], bbox[2], bbox[0], bbox[2]], [bbox[1], bbox[1], bbox[3], bbox[3]]
     )
     for lat in range(math.floor(min(ys)), math.floor(max(ys)) + 1):

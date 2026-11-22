@@ -7,10 +7,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from swisstopo_garmin.style import write_typ
+from swisstopo_garmin.garmin.style import write_typ
 
 MKGMAP_JAR = Path(os.environ.get("MKGMAP_JAR", "/usr/share/mkgmap/mkgmap.jar"))
-STYLE_DIR = Path(__file__).parent / "style"
+STYLE_DIR = Path(__file__).parent / "styles"
 SPLITTER_JAR = Path(os.environ.get("SPLITTER_JAR", "/usr/share/mkgmap-splitter/splitter.jar"))
 
 

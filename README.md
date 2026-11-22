@@ -35,15 +35,15 @@ Copy the `.img` into the watch's `Garmin` folder, under a name that does not ove
 map. Whether a fenix loads several `.img` files, and whether it draws the embedded hill
 shading, is not verified here.
 
-Pipeline: GeoPackages -> OSM XML with OSM-style tags (`tags.py`) -> mkgmap-splitter -> mkgmap
-with the style in `style/swisstopo/`. Node ids are derived from coordinates so that touching
+Pipeline: data sources -> OSM XML with OSM-style tags -> mkgmap-splitter -> mkgmap with the
+style in `garmin/styles/swisstopo/`. Node ids are derived from coordinates so that touching
 features share nodes (needed for routing), then renumbered densely at the end (the splitter
-cannot handle sparse ids).
+cannot handle sparse ids). See *Architecture* below.
 
 ## Style (small screens)
 
-`style.py` is the single source of truth for colours and pixel widths: it generates the TYP file
-and drives `preview`. The mkgmap rules in `style/swisstopo/` map tags to Garmin types, with
+`garmin/style.py` is the single source of truth for colours and pixel widths: it generates the
+TYP file and drives `preview`. The mkgmap rules in `garmin/styles/swisstopo/` map tags to Garmin types, with
 "resolution" thresholds so fine detail (minor contours, buildings) only shows when zoomed in.
 
 - Hiking trails: continuous 2 px lines, yellow = hiking, red = mountain hiking, blue = alpine.
@@ -62,6 +62,34 @@ uv run swisstopo-garmin preview data/build/davos.osm --lon 9.846 --lat 46.772 \
 
 The preview renders at the fenix 7's real 260x260 px at three zoom levels. It approximates the
 style; it is not Garmin's renderer, so check the real map on the watch or in BaseCamp/QMapShack.
+
+## Architecture
+
+```
+swisstopo_garmin/
+  cli.py, commands/   thin CLI: one module per subcommand (NAME, HELP, add_arguments, run)
+  convert.py          the pipeline: sources -> simplify + reproject -> OSM sink -> assemble
+  features.py         the seam: a Source yields Batches (kind, LV95 geometries, OSM tags)
+  geometry.py         LV95 -> WGS84, simplification
+  layers/             Sources: GeoPackage layers (tlm.py, winter.py) and DEM layers (dem.py)
+  tags/               pure attribute -> OSM tag mappings, one module per domain
+  dem/                DEM blocks, contours, slope bands, .hgt tiles, hill shading
+  osm/                id encoding, a disk-backed node set, the sink, final assembly
+  garmin/             the look (style.py -> TYP), mkgmap rules (styles/), splitter/mkgmap runner
+  preview/            watch-sized preview renderer (optional extra)
+  fetch.py            downloads
+```
+
+Dependencies point one way: `commands -> convert -> layers -> tags/dem -> geometry`, with `osm`
+and `garmin` as leaves. Nothing in `convert` knows what a road or a contour is.
+
+**Adding a layer** (say, wildlife zones):
+
+1. `tags/`: a pure function from a row's attributes to OSM tags (return `None` to drop it).
+2. `layers/`: a `LayerSpec` for a GeoPackage layer, or a new `Source` class if the data is
+   derived. Register it in `layers/tlm.py` / `layers/winter.py`, or in `build_sources`.
+3. `garmin/styles/swisstopo/{lines,polygons,points}`: a rule from the tag to a Garmin type.
+4. `garmin/style.py`: the colour and width for that type (a test checks both stay in sync).
 
 ## Accuracy notes
 

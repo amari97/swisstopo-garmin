@@ -1,7 +1,7 @@
 import numpy as np
 
-from swisstopo_garmin.hgt import SIZE, VOID, tile_name, tiles_for, to_int16
-from swisstopo_garmin.shading import hillshade
+from swisstopo_garmin.dem.hgt import SIZE, VOID, tile_name, tiles_for, to_int16
+from swisstopo_garmin.dem.shading import hillshade
 
 
 def test_flat_ground_is_constant_and_sun_facing_slopes_are_brighter() -> None:
@@ -30,7 +30,7 @@ def test_tiles_cover_switzerland() -> None:
 
 
 def test_horn_slope_recovers_a_plane_and_bands() -> None:
-    from swisstopo_garmin.slopes import band_of, horn_slope
+    from swisstopo_garmin.dem.slopes import band_of, horn_slope
 
     rise = np.tan(np.radians(37.0)) * 10.0  # metres per 10 m pixel
     z = np.tile(np.arange(30) * rise, (30, 1))  # a plane rising to the east at 37 degrees

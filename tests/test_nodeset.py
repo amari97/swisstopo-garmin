@@ -2,8 +2,8 @@ from pathlib import Path
 
 import numpy as np
 
-from swisstopo_garmin.nodeset import NodeSet
-from swisstopo_garmin.osmwriter import encode_nodes
+from swisstopo_garmin.osm.nodeset import NodeSet
+from swisstopo_garmin.osm.writer import encode_nodes
 
 
 def test_nodeset_matches_np_unique(tmp_path: Path) -> None:

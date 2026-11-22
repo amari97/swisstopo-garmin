@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import numpy.typing as npt
 
-from swisstopo_garmin.osmwriter import LAT_BITS
+from swisstopo_garmin.osm.writer import LAT_BITS
 
 IntArray = npt.NDArray[np.int64]
 BUCKETS = 256

@@ -6,7 +6,7 @@ import numpy as np
 import pyogrio.raw
 import shapely
 
-from swisstopo_garmin.convert import LayerSpec, _chunks
+from swisstopo_garmin.layers.gpkg import LayerSpec, _chunks
 from swisstopo_garmin.tags import road_tags
 
 
