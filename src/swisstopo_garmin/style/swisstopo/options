@@ -1,0 +1,3 @@
+# Garmin level : resolution. A rule's "resolution N" shows it on every level whose
+# resolution is >= N, so 24 = only fully zoomed in, 18 = visible everywhere.
+levels = 0:24, 1:22, 2:20, 3:18

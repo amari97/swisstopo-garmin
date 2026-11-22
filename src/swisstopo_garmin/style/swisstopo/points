@@ -1,0 +1,13 @@
+# Points of interest. Summit heights are shown in metres.
+natural=peak {name '${name} ${ele}' | '${name}'} [0x6616 resolution 22]
+mountain_pass=yes                               [0x6614 resolution 22]
+tourism=wilderness_hut                          [0x2b07 resolution 22]
+tourism=alpine_hut                              [0x2b02 resolution 22]
+amenity=restaurant                              [0x2a00 resolution 23]
+tourism=viewpoint                               [0x2c04 resolution 23]
+waterway=waterfall                              [0x6508 resolution 23]
+natural=spring                                  [0x6511 resolution 24]
+natural=cave_entrance                           [0x6601 resolution 24]
+amenity=drinking_water                          [0x5000 resolution 24]
+railway=station                                 [0x2f08 resolution 21]
+amenity=ferry_terminal                          [0x2f08 resolution 21]

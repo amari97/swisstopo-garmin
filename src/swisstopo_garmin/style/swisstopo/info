@@ -1,0 +1,6 @@
+summary: swisstopo hiking style for small screens
+version=1.0
+description {
+  Compact style for swissTLM3D-derived OSM data: hiking trails coloured by
+  difficulty, metric contours and summit heights, buildings only when zoomed in.
+}

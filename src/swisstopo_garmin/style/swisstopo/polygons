@@ -1,0 +1,17 @@
+# Garmin polygon types; colours come from the TYP file (see style.py).
+natural=water & area_size() < 100000 [0x41 resolution 22]
+natural=water                        [0x3c resolution 18]
+natural=glacier                      [0x4d resolution 18]
+natural=wetland                      [0x51 resolution 21]
+landuse=forest | natural=wood        [0x50 resolution 20]
+natural=scrub                        [0x4f resolution 21]
+natural=bare_rock                    [0x52 resolution 20]
+natural=scree                        [0x53 resolution 20]
+# avalanche-terrain slope bands (degrees), derived from the DEM; see slopes.py
+swisstopo:slope=50                   [0x54 resolution 20]
+swisstopo:slope=45                   [0x10c13 resolution 20]
+swisstopo:slope=40                   [0x10c12 resolution 20]
+swisstopo:slope=35                   [0x10c11 resolution 20]
+swisstopo:slope=30                   [0x10c10 resolution 20]
+
+building=*                           [0x13 resolution 24]

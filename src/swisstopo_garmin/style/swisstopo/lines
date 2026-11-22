@@ -1,0 +1,52 @@
+# swisstopo hiking style: OSM-style tags -> Garmin line types.
+# 0x0d-0x0f are routable types restyled by the TYP file; >= 0x10000 are extended
+# (non-routable) types, used only for lifts.
+
+# --- access: paths and steps are for pedestrians only
+highway=path | highway=steps | motor_vehicle=no
+    {add mkgmap:car=no; add mkgmap:bus=no; add mkgmap:taxi=no; add mkgmap:truck=no;
+     add mkgmap:delivery=no; add mkgmap:emergency=no}
+highway=path | highway=steps {add mkgmap:bicycle=no}
+highway=* & access=private {add mkgmap:car=no; add mkgmap:truck=no; add mkgmap:bus=no}
+
+# --- contours, labelled in metres. Fine ones only when zoomed in.
+contour=elevation & contour_ext=elevation_major  {name '${ele}'} [0x22 resolution 20]
+contour=elevation & contour_ext=elevation_medium {name '${ele}'} [0x21 resolution 22]
+contour=elevation & contour_ext=elevation_minor  [0x20 resolution 23]
+
+# --- hiking trails coloured by difficulty (yellow / red / blue like swisstopo)
+(highway=path | highway=steps | highway=track) & sac_scale=hiking
+    [0x0d road_class=0 road_speed=1 resolution 20]
+(highway=path | highway=steps | highway=track) & sac_scale=mountain_hiking
+    [0x0e road_class=0 road_speed=0 resolution 20]
+(highway=path | highway=steps | highway=track) & sac_scale=demanding_alpine_hiking
+    [0x0f road_class=0 road_speed=0 resolution 20]
+
+# --- roads
+highway=motorway       [0x01 road_class=4 road_speed=6 resolution 18]
+highway=motorway_link  [0x09 road_class=3 road_speed=3 resolution 21]
+highway=trunk          [0x02 road_class=4 road_speed=5 resolution 18]
+highway=primary        [0x03 road_class=4 road_speed=4 resolution 18]
+highway=secondary      [0x04 road_class=3 road_speed=4 resolution 19]
+highway=tertiary       [0x05 road_class=2 road_speed=3 resolution 20]
+highway=unclassified   [0x06 road_class=1 road_speed=3 resolution 21]
+highway=residential    [0x06 road_class=1 road_speed=2 resolution 22]
+highway=service        [0x07 road_class=0 road_speed=1 resolution 23]
+highway=track          [0x0a road_class=0 road_speed=1 resolution 21]
+highway=path | highway=steps [0x16 road_class=0 road_speed=0 resolution 22]
+route=ferry            [0x1a road_class=0 road_speed=0 resolution 20]
+
+# --- rail and lifts
+railway=rail | railway=narrow_gauge | railway=funicular [0x14 resolution 19]
+railway=tram | railway=subway [0x14 resolution 22]
+aerialway=goods        [0x10c01 resolution 23]
+aerialway=*            [0x10c01 resolution 20]
+
+# --- winter: ski-tour routes by SAC grade band, and snowshoe routes
+swisstopo:skitour=hard                   [0x10c04 resolution 20]
+swisstopo:skitour=moderate               [0x10c03 resolution 20]
+swisstopo:skitour=easy | swisstopo:skitour=unknown [0x10c02 resolution 20]
+swisstopo:snowshoe=yes                   [0x10c05 resolution 21]
+
+# --- water
+waterway=stream | waterway=river | waterway=canal [0x18 resolution 22]
