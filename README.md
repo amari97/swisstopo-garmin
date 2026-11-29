@@ -1,7 +1,7 @@
 # swisstopo-garmin
 
 [![CI](https://github.com/amari97/swisstopo-garmin/actions/workflows/ci.yml/badge.svg)](https://github.com/amari97/swisstopo-garmin/actions/workflows/ci.yml)
-![Coverage](https://raw.githubusercontent.com/amari97/swisstopo-garmin/badges/coverage.svg)
+[![codecov](https://codecov.io/gh/amari97/swisstopo-garmin/branch/main/graph/badge.svg)](https://codecov.io/gh/amari97/swisstopo-garmin)
 
 Build a routable Garmin vector map (`gmapsupp.img`) of Switzerland from swisstopo's open data,
 styled for the small screen of a Garmin watch (target: fenix 7 / 8).
