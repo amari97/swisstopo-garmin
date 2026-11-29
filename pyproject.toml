@@ -5,7 +5,7 @@ description = "Routable Garmin vector map of Switzerland from swisstopo open dat
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Alessandro Mari" }]
+authors = [{ name = "Alessandro Mari", email = "alessandro.mari997@gmail.com" }]
 keywords = ["garmin", "map", "switzerland", "swisstopo", "mkgmap", "openstreetmap", "hiking"]
 classifiers = [
     "Development Status :: 3 - Alpha",
