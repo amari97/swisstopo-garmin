@@ -36,3 +36,30 @@ jobs:
         with:
           name: coverage-xml
           path: coverage.xml
+
+  badge:
+    # Publish the coverage badge to the one-commit `badges` branch (no external service).
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage-xml
+      - name: Build the badge
+        run: python3 scripts/coverage_badge.py coverage.xml coverage.svg
+      - name: Push it to the badges branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out && mv coverage.svg out/
+          cd out
+          git init -q -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add coverage.svg
+          git commit -q -m "Update coverage badge"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
