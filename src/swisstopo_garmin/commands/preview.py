@@ -10,11 +10,13 @@ HELP = "render watch-sized previews of an OSM file"
 
 
 def add_arguments(p: argparse.ArgumentParser) -> None:
-    p.add_argument("osm", type=Path)
+    p.add_argument("osm", type=Path, help="OSM XML from convert, ideally for a small --bbox")
     p.add_argument("--dem", type=Path, help="DEM GeoTIFF: adds hill shading to the preview")
-    p.add_argument("--lon", type=float, default=9.8355)
-    p.add_argument("--lat", type=float, default=46.8003)
-    p.add_argument("-o", "--out", type=Path, default=Path("data/out/preview.png"))
+    p.add_argument("--lon", type=float, default=9.8355, help="centre longitude (WGS84)")
+    p.add_argument("--lat", type=float, default=46.8003, help="centre latitude (WGS84)")
+    p.add_argument(
+        "-o", "--out", type=Path, default=Path("data/out/preview.png"), help="PNG to write"
+    )
 
 
 def run(args: argparse.Namespace) -> int:

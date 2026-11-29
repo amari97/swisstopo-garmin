@@ -13,8 +13,8 @@ HELP = "convert the DEM to .hgt tiles for hill shading"
 
 
 def add_arguments(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--dem", type=Path, default=DEFAULT_DEM)
-    p.add_argument("-o", "--out-dir", type=Path, default=Path("data/hgt"))
+    p.add_argument("--dem", type=Path, default=DEFAULT_DEM, help="swissALTIRegio GeoTIFF")
+    p.add_argument("-o", "--out-dir", type=Path, default=Path("data/hgt"), help="folder for .hgt")
     p.add_argument(
         "--bbox", type=bbox_arg, help="LV95 min_e,min_n,max_e,max_n (default: Switzerland)"
     )

@@ -13,8 +13,10 @@ HELP = "swissTLM3D GeoPackage -> OSM XML"
 
 
 def add_arguments(p: argparse.ArgumentParser) -> None:
-    p.add_argument("gpkg", type=Path)
-    p.add_argument("-o", "--out", type=Path, default=Path("data/build/tlm.osm"))
+    p.add_argument("gpkg", type=Path, help="swissTLM3D GeoPackage (from the fetch command)")
+    p.add_argument(
+        "-o", "--out", type=Path, default=Path("data/build/tlm.osm"), help="OSM XML file"
+    )
     p.add_argument(
         "--contours",
         type=int,

@@ -72,6 +72,8 @@ uv run swisstopo-garmin build data/build/ch.osm -o data/out/swisstopo_ch_shaded.
 overwrite another map. Whether a fenix loads several `.img` files, and whether it draws the
 embedded hill shading, has not been verified.
 
+Every option of every command is in [`docs/cli.md`](docs/cli.md).
+
 ## Pipeline
 
 ```
@@ -81,7 +83,8 @@ DEM ───────────────────┘
 ```
 
 Features are written as OSM XML with OSM-style tags, split into tiles, and compiled by mkgmap
-with the style in `garmin/styles/swisstopo/`. Node ids are derived from coordinates so that
+with the style in `garmin/styles/swisstopo/`. How each swissTLM3D attribute ends up on the
+map, and at which zoom level, is in [`docs/data-model.md`](docs/data-model.md). Node ids are derived from coordinates so that
 touching features share nodes, which routing needs; they are renumbered densely at the end
 because the splitter cannot handle sparse ids.
 
@@ -135,16 +138,8 @@ swisstopo_garmin/
 Dependencies point one way: `commands -> convert -> layers -> tags/dem -> geometry`, with `osm`
 and `garmin` as leaves. Nothing in `convert` knows what a road or a contour is.
 
-### Adding a layer
-
-For example, wildlife zones:
-
-1. `tags/`: a pure function from a row's attributes to OSM tags (return `None` to drop the row).
-2. `layers/`: a `LayerSpec` for a GeoPackage layer, or a new `Source` class if the data is
-   derived. Register it in `layers/tlm.py` or `layers/winter.py`, or in `build_sources`.
-3. `garmin/styles/swisstopo/{lines,polygons,points}`: a rule from the tag to a Garmin type.
-4. `garmin/style.py`: the colour and width for that type. A test checks that the rules and the
-   style stay in sync.
+See [`docs/extending.md`](docs/extending.md) for how to add a layer, change the look or
+add a command.
 
 ## Accuracy and limitations
 

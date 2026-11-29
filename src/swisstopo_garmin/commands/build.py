@@ -12,9 +12,21 @@ HELP = "OSM XML -> split tiles -> gmapsupp.img"
 
 
 def add_arguments(p: argparse.ArgumentParser) -> None:
-    p.add_argument("osm", type=Path, nargs="?", default=Path("data/build/tlm.osm"))
-    p.add_argument("-o", "--out", type=Path, default=Path("data/out/swisstopo_tlm.img"))
-    p.add_argument("--heap-mb", type=int, default=5500)
+    p.add_argument(
+        "osm",
+        type=Path,
+        nargs="?",
+        default=Path("data/build/tlm.osm"),
+        help="OSM XML (from convert)",
+    )
+    p.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=Path("data/out/swisstopo_tlm.img"),
+        help="map file to write",
+    )
+    p.add_argument("--heap-mb", type=int, default=5500, help="Java heap for splitter and mkgmap")
     p.add_argument("--dem-dir", type=Path, help="folder of .hgt tiles: embeds DEM for hill shading")
     p.add_argument(
         "--copyright",

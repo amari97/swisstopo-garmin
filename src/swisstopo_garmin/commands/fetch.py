@@ -8,11 +8,16 @@ from pathlib import Path
 from swisstopo_garmin.fetch import fetch, fetch_dem, fetch_winter
 
 NAME = "fetch"
-HELP = "download the latest swissTLM3D GeoPackage"
+HELP = "download swisstopo data (swissTLM3D, the DEM or the winter routes)"
 
 
 def add_arguments(p: argparse.ArgumentParser) -> None:
-    p.add_argument("-o", "--out-dir", type=Path, default=None)
+    p.add_argument(
+        "-o",
+        "--out-dir",
+        type=Path,
+        help="download folder (default: data/tlm, data/winter with --winter, data/dem with --dem)",
+    )
     p.add_argument(
         "--winter",
         action="store_true",
