@@ -68,9 +68,10 @@ uv run swisstopo-garmin build data/build/ch.osm -o data/out/swisstopo_ch_shaded.
     --dem-dir data/hgt                       # omit --dem-dir for a map without hill shading
 ```
 
-**4. Install.** Copy the `.img` into the watch's `Garmin` folder under a name that does not
-overwrite another map. Whether a fenix loads several `.img` files, and whether it draws the
-embedded hill shading, has not been verified.
+**4. Install.** Copy the `.img` to the watch over USB. How depends on the model and firmware,
+so [`docs/install.md`](docs/install.md) links to community guides instead of describing it. It
+also covers OpenMTP for Mac. Hill shading and loading several maps have not been verified on a
+device.
 
 Every option of every command is in [`docs/cli.md`](docs/cli.md).
 
