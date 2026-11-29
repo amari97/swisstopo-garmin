@@ -5,6 +5,20 @@ description = "Routable Garmin vector map of Switzerland from swisstopo open dat
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "Alessandro Mari" }]
+keywords = ["garmin", "map", "switzerland", "swisstopo", "mkgmap", "openstreetmap", "hiking"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Typing :: Typed",
+]
 requires-python = ">=3.12"
 dependencies = [
     "contourpy>=1.4.0",
@@ -15,6 +29,12 @@ dependencies = [
     "rasterio>=1.5.2",
     "shapely>=2.2.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/amari97/swisstopo-garmin"
+Repository = "https://github.com/amari97/swisstopo-garmin"
+Issues = "https://github.com/amari97/swisstopo-garmin/issues"
+Licensing = "https://github.com/amari97/swisstopo-garmin/blob/main/DATA_LICENSE.md"
 
 [project.scripts]
 swisstopo-garmin = "swisstopo_garmin:main"
@@ -33,6 +53,7 @@ build-backend = "uv_build"
 dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.0.0",
     "ruff>=0.17.6",
 ]
 
@@ -52,3 +73,11 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["swisstopo_garmin"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

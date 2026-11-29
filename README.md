@@ -3,6 +3,19 @@
 Build a routable Garmin vector map (`gmapsupp.img`) of Switzerland from swisstopo's open data,
 styled for the small screen of a Garmin watch (target: fenix 7 / 8).
 
+> **Unofficial project.** It is not affiliated with, endorsed by or supported by swisstopo, the
+> Federal Office of Topography, or Garmin. swisstopo and Garmin are the property of their owners.
+> The map data comes from swisstopo's free geodata; see [Licence](#licence).
+
+![Town and mountain previews at three zoom levels](docs/img/davos.png)
+![Glacier and ski-route previews at three zoom levels](docs/img/jungfrau.png)
+
+*Previews of Davos (top) and the Jungfrau region (bottom), each at three zoom levels, drawn at
+the fenix 7's 260 × 260 px with hill shading. They come from this project's preview renderer,
+which approximates the Garmin style; they are not screenshots from a watch. Map data © swisstopo
+(swissTLM3D, ski and snowshoe routes); contours, slope bands and shading are derived from
+swissALTIRegio. Full credit in [`DATA_LICENSE.md`](DATA_LICENSE.md).*
+
 ## Contents of the map
 
 | Source | Content |
@@ -89,12 +102,13 @@ appears when zoomed in.
 
 ### Preview
 
-A preview renderer approximates the style at the fenix 7's real 260 × 260 px, at three zoom
-levels. It is not Garmin's renderer: check the real map on the watch or in BaseCamp / QMapShack.
+The preview renderer, which produced the images at the top, approximates the style at the
+fenix 7's real 260 × 260 px, at three zoom levels. It is not Garmin's renderer: check the real
+map on the watch or in BaseCamp / QMapShack.
 
 ```bash
 uv sync --extra preview
-uv run swisstopo-garmin preview data/build/davos.osm --lon 9.846 --lat 46.772 \
+uv run swisstopo-garmin preview data/build/davos.osm --lon 9.8355 --lat 46.8003 \
     --dem data/dem/swissaltiregio_2056_5728.tif -o preview.png
 ```
 
@@ -153,5 +167,8 @@ swissALTIRegio one, is in [`DATA_LICENSE.md`](DATA_LICENSE.md).
 
 ```bash
 uv sync --extra preview
-uv run ruff check . && uv run mypy && uv run pytest
+uv run ruff check . && uv run ruff format --check . && uv run mypy
+uv run pytest --cov            # coverage report in the terminal
 ```
+
+GitHub Actions runs the same checks on every push and pull request (`.github/workflows/ci.yml`).
