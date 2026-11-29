@@ -103,18 +103,16 @@ and `garmin` as leaves. Nothing in `convert` knows what a road or a contour is.
 - Hut icons come from names ("Hütte", "Cabane", "Capanna"...) and use classes; it is a
   heuristic, and swissTLM3D has no hut details (beds, staffing, opening times).
 
-## Data sources and attribution
+## Licence and data attribution
 
-Intended for personal use. All datasets may be used, processed and shared provided the source
-is credited ("A reference to the source is mandatory", swisstopo terms of use).
-
+- **Code**: MIT (`LICENSE`).
+- **Maps built with it** are swisstopo-derived. swisstopo's open data may be used, processed,
+  shared and used commercially, but "a reference to the source is mandatory". The exact credit
+  per dataset, including the longer swissALTIRegio one, is in [`DATA_LICENSE.md`](DATA_LICENSE.md).
+  Check swisstopo's current wording before redistributing a map.
 - **swissTLM3D** and the **ski / snowshoe routes**: (c) swisstopo, Federal Office of Topography.
-- **swissALTIRegio** (contours, slope bands, shading): Bundesamt fuer Landestopografie swisstopo;
-  because the model also covers border regions, the full credit swisstopo asks for names
-  TINITALY (Tarquini et al. 2023, INGV, doi:10.13127/tinitaly/1.1), DGM Oesterreich
-  (geoland.at), Bayerische Vermessungsverwaltung (DGM1), LGL Baden-Wuerttemberg (DGM1,
-  dl-de/by-2-0) and IGN RGEAlti. Check swisstopo's current wording before redistributing a map
-  built from it.
+- **swissALTIRegio** (contours, slope bands, shading): swisstopo plus TINITALY, DGM Oesterreich,
+  Bayerische Vermessungsverwaltung, LGL Baden-Wuerttemberg and IGN, as listed in `DATA_LICENSE.md`.
 
 ## Development
 

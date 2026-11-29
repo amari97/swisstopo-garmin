@@ -51,8 +51,13 @@ def compile_map(
     name: str = "swisstopo TLM",
     heap_mb: int = 5500,
     dem_dir: Path | None = None,
+    copyright_message: str | None = None,
 ) -> Path:
-    """Run mkgmap over the tiles; return the resulting ``gmapsupp.img``."""
+    """Run mkgmap over the tiles; return the resulting ``gmapsupp.img``.
+
+    ``copyright_message`` is stored in the map and shown on the device; leave it unset for a
+    map you keep for yourself.
+    """
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True)
     args = [
@@ -69,6 +74,7 @@ def compile_map(
         "--drive-on=right",
         f"--style-file={STYLE_DIR}",
         "--style=swisstopo",
+        *([f"--copyright-message={copyright_message}"] if copyright_message else []),
         *_dem_args(dem_dir),
         "-c",
         str(template),

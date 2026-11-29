@@ -1,8 +1,10 @@
 [project]
 name = "swisstopo-garmin"
 version = "0.1.0"
-description = "Add your description here"
+description = "Routable Garmin vector map of Switzerland from swisstopo open data, styled for watches"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "contourpy>=1.4.0",
