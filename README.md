@@ -166,7 +166,7 @@ swissALTIRegio one, is in [`DATA_LICENSE.md`](DATA_LICENSE.md).
 ## Development
 
 ```bash
-uv sync --extra preview
+uv sync                        # the dev group includes the preview dependencies, which mypy needs
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run pytest --cov            # coverage report in the terminal
 ```
