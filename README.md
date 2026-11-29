@@ -1,70 +1,102 @@
 # swisstopo-garmin
 
 Build a routable Garmin vector map (`gmapsupp.img`) of Switzerland from swisstopo's open data,
-styled for the small screen of a Garmin watch (target: fenix 7/8).
+styled for the small screen of a Garmin watch (target: fenix 7 / 8).
 
-What goes into the map:
+## Contents of the map
 
-- **swissTLM3D**: roads and trails (coloured by hiking difficulty), water, land cover, rail,
-  lifts, buildings (>= 50 m2), settlement names (sized by population), summits, passes, huts
-  and remote inns, stations.
-- **swissALTIRegio** (10 m DEM): contour lines (20 m minor / 100 m medium / 500 m major, in
-  metres), avalanche-style **slope bands**, and optional **hill shading**.
-- **Winter**: ski-tour routes coloured by SAC grade, and snowshoe routes.
+| Source | Content |
+|---|---|
+| **swissTLM3D** | Roads and trails (coloured by hiking difficulty), water, land cover, rail, lifts, buildings (>= 50 m²), settlement names sized by population, summits, passes, huts and remote inns, stations |
+| **swissALTIRegio** (10 m DEM) | Contour lines (20 m minor, 100 m medium, 500 m major, in metres), avalanche-style slope bands, optional hill shading |
+| **Winter routes** | Ski-tour routes coloured by SAC grade, snowshoe routes |
 
-## Build
+A national build is about 550 MiB without hill shading and 610 MiB with it.
+
+## Requirements
+
+- Python 3.12 or later and [uv](https://docs.astral.sh/uv/)
+- Java, [mkgmap](https://www.mkgmap.org.uk/) and mkgmap-splitter
+- Disk space for about 15 GB of downloads and a 14 GB intermediate OSM file
+- RAM: about 2 GB for `convert`; `build` gives Java 5.5 GB of heap by default (`--heap-mb`)
 
 ```bash
 sudo apt-get install -y mkgmap mkgmap-splitter default-jre-headless
 uv sync
+```
 
+## Usage
+
+**1. Download the data.** Nothing queries swisstopo after this step.
+
+```bash
 uv run swisstopo-garmin fetch                # swissTLM3D, ~4.8 GB zip -> data/tlm
 uv run swisstopo-garmin fetch --dem          # swissALTIRegio, one ~10 GB GeoTIFF -> data/dem
 uv run swisstopo-garmin fetch --winter       # ski + snowshoe routes, ~25 MB -> data/winter
 uv run swisstopo-garmin hgt                  # DEM -> .hgt tiles for hill shading -> data/hgt
-
-uv run swisstopo-garmin convert data/tlm/*.gpkg -o data/build/ch.osm \
-    --contours 20 --slope-classes --winter data/winter       # ~25 min, ~2 GB RAM
-uv run swisstopo-garmin build data/build/ch.osm -o data/out/swisstopo_ch_shaded.img \
-    --dem-dir data/hgt                       # with hill shading (omit --dem-dir for none)
 ```
 
-`convert --bbox min_e,min_n,max_e,max_n` (LV95 metres) builds a small test area in seconds.
-All data after the downloads is local: nothing queries swisstopo while converting.
+**2. Convert to OSM XML** (about 25 minutes for the whole country).
 
-Copy the `.img` into the watch's `Garmin` folder, under a name that does not overwrite another
-map. Whether a fenix loads several `.img` files, and whether it draws the embedded hill
-shading, is not verified here.
+```bash
+uv run swisstopo-garmin convert data/tlm/*.gpkg -o data/build/ch.osm \
+    --contours 20 --slope-classes --winter data/winter
+```
 
-Pipeline: data sources -> OSM XML with OSM-style tags -> mkgmap-splitter -> mkgmap with the
-style in `garmin/styles/swisstopo/`. Node ids are derived from coordinates so that touching
-features share nodes (needed for routing), then renumbered densely at the end (the splitter
-cannot handle sparse ids). See *Architecture* below.
+`--bbox min_e,min_n,max_e,max_n` (LV95 metres) restricts the run to a test area and takes seconds.
 
-## Style (small screens)
+**3. Build the Garmin map.**
 
-`garmin/style.py` is the single source of truth for colours and pixel widths: it generates the
-TYP file and drives `preview`. The mkgmap rules in `garmin/styles/swisstopo/` map tags to Garmin types, with
-"resolution" thresholds so fine detail (minor contours, buildings) only shows when zoomed in.
+```bash
+uv run swisstopo-garmin build data/build/ch.osm -o data/out/swisstopo_ch_shaded.img \
+    --dem-dir data/hgt                       # omit --dem-dir for a map without hill shading
+```
 
-- Hiking trails: continuous 2 px lines, yellow = hiking, red = mountain hiking, blue = alpine.
-  They use routable standard types (0x0d-0x0f); extended types cannot be routed.
-- Slope bands, swisstopo's five classes: 30-35, 35-40, 40-45, 45-50 and 50+ degrees (hatched).
-  Garmin has no real transparency, so bands are dot patterns: 70% transparent for the mild
-  ones, denser for the steep ones.
-- Ski routes: solid blue / purple / magenta by SAC grade band, with a white edge.
-- Labels are black, in NormalFont (Garmin TYP has no bold). Town names use Garmin's city
-  types, so larger places get larger labels and appear when zoomed further out.
-- Lifts, ferries, snowshoe routes and rail tunnels (thin grey) are dashed; huts get a hut icon, inns a restaurant icon.
+**4. Install.** Copy the `.img` into the watch's `Garmin` folder under a name that does not
+overwrite another map. Whether a fenix loads several `.img` files, and whether it draws the
+embedded hill shading, has not been verified.
+
+## Pipeline
+
+```
+swissTLM3D GeoPackage ─┐
+winter routes ─────────┼─> OSM XML ─> mkgmap-splitter ─> mkgmap (style + TYP) ─> gmapsupp.img
+DEM ───────────────────┘
+```
+
+Features are written as OSM XML with OSM-style tags, split into tiles, and compiled by mkgmap
+with the style in `garmin/styles/swisstopo/`. Node ids are derived from coordinates so that
+touching features share nodes, which routing needs; they are renumbered densely at the end
+because the splitter cannot handle sparse ids.
+
+## Style for small screens
+
+`garmin/style.py` is the single source of truth for colours and pixel widths. It generates the
+TYP file and drives the preview. The mkgmap rules in `garmin/styles/swisstopo/` map tags to
+Garmin types, with resolution thresholds so that fine detail (minor contours, buildings) only
+appears when zoomed in.
+
+- **Hiking trails:** continuous 2 px lines; yellow for hiking, red for mountain hiking, blue for
+  alpine. They use routable standard types (0x0d-0x0f), because extended types cannot be routed.
+- **Slope bands:** swisstopo's five classes, 30-35, 35-40, 40-45, 45-50 and 50+ degrees. Garmin
+  has no real transparency, so the bands are dot patterns: 70 % transparent for the mild
+  classes, denser for the steep ones.
+- **Ski routes:** solid blue, purple or magenta by SAC grade band, with a white edge.
+- **Labels:** black, NormalFont (Garmin TYP has no bold). Settlement names use Garmin's city
+  types, so larger places get larger labels and show at coarser zoom levels.
+- **Dashed lines:** lifts, ferries, snowshoe routes and rail tunnels (thin grey). Huts get a hut
+  icon and inns a restaurant icon.
+
+### Preview
+
+A preview renderer approximates the style at the fenix 7's real 260 × 260 px, at three zoom
+levels. It is not Garmin's renderer: check the real map on the watch or in BaseCamp / QMapShack.
 
 ```bash
 uv sync --extra preview
 uv run swisstopo-garmin preview data/build/davos.osm --lon 9.846 --lat 46.772 \
     --dem data/dem/swissaltiregio_2056_5728.tif -o preview.png
 ```
-
-The preview renders at the fenix 7's real 260x260 px at three zoom levels. It approximates the
-style; it is not Garmin's renderer, so check the real map on the watch or in BaseCamp/QMapShack.
 
 ## Architecture
 
@@ -86,36 +118,40 @@ swisstopo_garmin/
 Dependencies point one way: `commands -> convert -> layers -> tags/dem -> geometry`, with `osm`
 and `garmin` as leaves. Nothing in `convert` knows what a road or a contour is.
 
-**Adding a layer** (say, wildlife zones):
+### Adding a layer
 
-1. `tags/`: a pure function from a row's attributes to OSM tags (return `None` to drop it).
+For example, wildlife zones:
+
+1. `tags/`: a pure function from a row's attributes to OSM tags (return `None` to drop the row).
 2. `layers/`: a `LayerSpec` for a GeoPackage layer, or a new `Source` class if the data is
-   derived. Register it in `layers/tlm.py` / `layers/winter.py`, or in `build_sources`.
+   derived. Register it in `layers/tlm.py` or `layers/winter.py`, or in `build_sources`.
 3. `garmin/styles/swisstopo/{lines,polygons,points}`: a rule from the tag to a Garmin type.
-4. `garmin/style.py`: the colour and width for that type (a test checks both stay in sync).
+4. `garmin/style.py`: the colour and width for that type. A test checks that the rules and the
+   style stay in sync.
 
-## Accuracy notes
+## Accuracy and limitations
 
-- **Slope bands are derived, not official.** They use Horn's method on the 10 m DEM. Checked
-  pixel by pixel against swisstopo's slope layer in four regions, the steep zones overlap with
-  IoU 0.84-0.94 and the total steep area matches within a few percent. Use them for orientation,
-  never instead of swisstopo's layer or the avalanche bulletin.
-- Hut icons come from names ("Hütte", "Cabane", "Capanna"...) and use classes; it is a
-  heuristic, and swissTLM3D has no hut details (beds, staffing, opening times).
+- **Slope bands are derived, not official.** They use Horn's method on the 10 m DEM. Compared
+  pixel by pixel with swisstopo's slope layer in four regions, the steep zones overlap with an
+  IoU of 0.84-0.94 and the total steep area agrees within a few percent. Use them for
+  orientation, never instead of swisstopo's layer or the avalanche bulletin.
+- **Hut icons are a heuristic.** They come from names ("Hütte", "Cabane", "Capanna" and so on)
+  and use classes. swissTLM3D has no hut details such as beds, staffing or opening times.
+- **Device behaviour is unverified.** Font settings, hill shading and loading several maps at
+  once depend on the watch firmware.
 
-## Licence and data attribution
+## Licence
 
-- **Code**: MIT (`LICENSE`).
-- **Maps built with it** are swisstopo-derived. swisstopo's open data may be used, processed,
-  shared and used commercially, but "a reference to the source is mandatory". The exact credit
-  per dataset, including the longer swissALTIRegio one, is in [`DATA_LICENSE.md`](DATA_LICENSE.md).
-  Check swisstopo's current wording before redistributing a map.
-- **swissTLM3D** and the **ski / snowshoe routes**: (c) swisstopo, Federal Office of Topography.
-- **swissALTIRegio** (contours, slope bands, shading): swisstopo plus TINITALY, DGM Oesterreich,
-  Bayerische Vermessungsverwaltung, LGL Baden-Wuerttemberg and IGN, as listed in `DATA_LICENSE.md`.
+The code is released under the MIT licence (see [`LICENSE`](LICENSE)).
+
+Maps built with it contain swisstopo data, which may be used, processed, shared and used
+commercially, provided the source is credited. The credit is needed when a map is passed on, not
+for a map you keep for your own use. The credit text per dataset, including the longer
+swissALTIRegio one, is in [`DATA_LICENSE.md`](DATA_LICENSE.md).
 
 ## Development
 
 ```bash
+uv sync --extra preview
 uv run ruff check . && uv run mypy && uv run pytest
 ```

@@ -1,37 +1,43 @@
 # Data licensing and attribution
 
-The **code** in this repository is MIT-licensed (see `LICENSE`). It contains no swisstopo data.
-The **maps it builds** (`.img`, `.osm`, preview images) are derived from the datasets below and
-carry their terms, not the MIT licence.
+## Summary
 
-Checked 2026-11-29 against swisstopo's terms of use for free geodata
-(https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) and the
-swissALTIRegio product page. Terms can change: re-check before redistributing a map.
+- The **code** in this repository is MIT-licensed (see [`LICENSE`](LICENSE)). It contains no
+  swisstopo data.
+- The **maps it builds** (`.img`, `.osm` and preview images) are derived from swisstopo datasets
+  and carry swisstopo's terms of use, not the MIT licence.
+- swisstopo's free geodata may be used, processed, distributed and used commercially. The one
+  condition is a **source reference** whenever a map or an image of it is published or passed on.
+- For a map you keep and use on your own watch, nothing is required.
 
-## What the terms allow
+*Reviewed on 2026-11-29 against swisstopo's
+[terms of use for free geodata](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices)
+and the swissALTIRegio product page. Terms can change; check the current wording before you
+redistribute a map. This note is not legal advice.*
 
-For swisstopo's free geodata, including all datasets used here, the data "may be used,
-distributed and made accessible", and may be "enriched and processed and also used
-commercially". One condition: **"A reference to the source is mandatory"**, in digital and
-analogue publications and in any dissemination. So you may share or sell a map built with this
-tool, as long as the credit below goes with it. The general FSDI terms (geo.admin.ch/terms-of-use)
-also apply, and swisstopo may limit excessive use of its download services.
+## Terms of use
 
-## Datasets and the credit each needs
+swisstopo states that its free geodata "may be used, distributed and made accessible" and "may be
+enriched and processed and also used commercially", and that "a reference to the source is
+mandatory" in digital and analogue publications and in any dissemination. The general terms of
+the Federal Spatial Data Infrastructure (geo.admin.ch/terms-of-use) also apply, and swisstopo may
+restrict excessive use of its download services.
 
-| Dataset | Used for | Credit |
+## Datasets and required credit
+
+| Dataset | Used for | Required credit |
 |---|---|---|
-| swissTLM3D | roads, trails, water, land cover, rail, lifts, buildings, names | `© swisstopo` / `Federal Office of Topography swisstopo` |
-| Ski-tour routes, snowshoe routes (swisstopo-karto) | winter routes | `© swisstopo` |
-| swissALTIRegio | contours, slope bands, hill shading | the longer credit below |
+| swissTLM3D | Roads, trails, water, land cover, rail, lifts, buildings, names | `© swisstopo` |
+| Ski-tour and snowshoe routes | Winter routes | `© swisstopo` |
+| swissALTIRegio | Contours, slope bands, hill shading | See below |
 
-Accepted forms of the swisstopo credit: "Federal Office of Topography swisstopo", "©swisstopo",
-or the German / French / Italian name ("Bundesamt für Landestopografie swisstopo", ...).
+Accepted forms of the swisstopo credit are "Federal Office of Topography swisstopo", "©swisstopo",
+or the German, French or Italian name ("Bundesamt für Landestopografie swisstopo", and so on).
 
-### swissALTIRegio (2025 and later editions)
+### swissALTIRegio
 
-swissALTIRegio has its own source reference, because it includes foreign terrain data near the
-border. Use this text:
+swissALTIRegio has its own source reference because the model includes terrain data from
+neighbouring countries. For the 2025 and later editions it reads:
 
 > Bundesamt für Landestopografie swisstopo; Tarquini S., I. Isola, M. Favalli, A. Battistini,
 > G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size
@@ -42,29 +48,28 @@ border. Use this text:
 > forestière (original data download reference, "mise à jour du juillet 2023").
 
 The 2024 edition names EU-DEM ("provided under COPERNICUS by the European Union and ESA, all
-rights reserved") instead of the Baden-Württemberg credit. Use the wording that matches the
-edition you downloaded; swisstopo's product page is the authority.
+rights reserved") in place of the Baden-Württemberg entry. Use the wording that matches the
+edition you downloaded; swisstopo's product page is authoritative.
 
-Contours, slope bands and hill shading are derived from this model, so a map that contains them
-needs this credit. A map built without `--dem-dir`, `--contours` and `--slope-classes` does not.
+Contours, slope bands and hill shading are derived from this model. A map that contains any of
+them needs this credit; a map built without them needs only the swisstopo credit.
 
-## Where the credit goes
+## Giving the credit
 
-The duty applies when you **publish or pass on** a map, or images of it. For a map you keep and
-use on your own watch, nothing is required and nothing is shown on the device.
-
-If you share a map file or images of it, add the credit text above with it. You can also store a
-short credit inside the map, shown in the device's map information:
+The duty applies when you publish or pass on a map, or images of it. Add the credit text above to
+the file or image. You can also store a short credit inside the map, shown in the device's map
+information:
 
 ```bash
 uv run swisstopo-garmin build data/build/ch.osm -o ch.img --copyright "(c) swisstopo"
 ```
 
-That field is short, so the full swissALTIRegio credit still has to accompany the file.
+That field is short, so the full swissALTIRegio credit still has to accompany the file. Without
+`--copyright`, the map carries no credit text.
 
-## Not covered
+## Other software
 
-- **mkgmap** and **mkgmap-splitter** (GPL-2.0) are run as separate programs and not
-  bundled, so their licence does not apply to this code or to the maps.
+- **mkgmap** and **mkgmap-splitter** (GPL-2.0) run as separate programs and are not bundled, so
+  their licence does not apply to this code or to the maps.
 - Python dependencies keep their own licences (see `uv.lock`).
-- The hut and place names come from swissTLM3D; no OpenStreetMap data is used.
+- No OpenStreetMap data is used.
